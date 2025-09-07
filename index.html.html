@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mağaza Rakamları Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/recharts/umd/Recharts.min.js"></script>
+</head>
+<body class="bg-gray-50">
+  <div id="app"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+    const { BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, Legend, LineChart, Line } = Recharts;
+
+    const STORAGE_KEY = "magaza_rakamlari_v1";
+    const number = v => isNaN(+v) ? 0 : +v;
+    const fmt = (n,d=2)=> Number(n||0).toFixed(d);
+    const fmtTL = (n)=> new Intl.NumberFormat("tr-TR", {style:"currency",currency:"TRY",maximumFractionDigits:0}).format(Number(n||0));
+
+    const demoRows = [
+      { year: 2025, month: "2025-01", person: "STORE", ciro: 3822674, satis:1495, fatura:810, kisi_girisi:20193, hedef_ciro:3500000, hedef_upt:1.60, hedef_cr:5.00, is_store_total:true },
+      { year: 2025, month: "2025-01", person: "Ömer", ciro: 923871, satis:351, fatura:175 },
+      { year: 2025, month: "2025-01", person: "Gizem", ciro: 733267, satis:298, fatura:156 },
+      { year: 2025, month: "2025-02", person: "STORE", ciro: 4048181, satis:1516, fatura:859, kisi_girisi:20165, hedef_ciro:3816938, hedef_upt:1.81, hedef_cr:4.10, is_store_total:true },
+      { year: 2025, month: "2025-02", person: "Ömer", ciro: 1006956, satis:391, fatura:215 },
+    ];
+
+    function computeRow(r){
+      const satis = number(r.satis), fatura = number(r.fatura), kisi = number(r.kisi_girisi);
+      return { ...r, satis, fatura, upt: fatura? satis/fatura:0, cr: kisi? (fatura/kisi)*100:0 };
+    }
+
+    function Dashboard(){
+      const [rows,setRows]=useState(demoRows);
+      const computed = useMemo(()=>rows.map(computeRow),[rows]);
+      const store = computed.find(r=>r.is_store_total);
+
+      return (
+        <div className="p-4 max-w-3xl mx-auto">
+          <h1 className="text-2xl font-bold mb-4">Mağaza Rakamları Dashboard</h1>
+          {store && (
+            <div className="grid grid-cols-3 gap-4">
+              <div className="bg-white p-3 rounded shadow"><div>Ciro</div><div>{fmtTL(store.ciro)}</div></div>
+              <div className="bg-white p-3 rounded shadow"><div>UPT</div><div>{fmt(store.upt,2)}</div></div>
+              <div className="bg-white p-3 rounded shadow"><div>CR</div><div>{fmt(store.cr,2)}%</div></div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("app")).render(<Dashboard/>);
+  </script>
+</body>
+</html>
